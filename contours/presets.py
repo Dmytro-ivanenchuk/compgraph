@@ -1,8 +1,3 @@
-"""
-Індивідуальний контур (Варіант 5 -> Контур №26: Качка)
-та цільові фігури для анімації морфінгу з однаковою кількістю сегментів.
-"""
-
 import math
 
 from contours.contour import Contour
@@ -14,52 +9,48 @@ def _seg(name: str, coords, weights=None) -> EngineeringCubicSegment:
     return EngineeringCubicSegment(name, [Point(x, y) for x, y in coords], weights)
 
 
+def _line_seg(name: str, p0: tuple[float, float], p3: tuple[float, float]) -> EngineeringCubicSegment:
+    p1 = (p0[0] + (p3[0] - p0[0]) / 3.0, p0[1] + (p3[1] - p0[1]) / 3.0)
+    p2 = (p0[0] + 2.0 * (p3[0] - p0[0]) / 3.0, p0[1] + 2.0 * (p3[1] - p0[1]) / 3.0)
+    return _seg(name, [p0, p1, p2, p3])
+
+
+def _corner_seg(
+    name: str, p0: tuple[float, float], corner: tuple[float, float], p3: tuple[float, float], w_corner: float = 10.0
+) -> EngineeringCubicSegment:
+    return _seg(name, [p0, corner, corner, p3], [1.0, w_corner, w_corner, 1.0])
+
+
 def make_duck_contour() -> Contour:
-    """
-    Контур №26 (таблиця 1.2 методички): голова та шия качки.
-    Побудовано з 11 кубічних сегментів в інженерному вигляді (метод 4).
-    """
+
     segments = [
         _seg("1. Спина (ліво)",
              [(-4.60, -1.65), (-3.80, -1.55), (-2.90, -1.75), (-2.30, -2.55)],
              [1.0, 1.0, 1.0, 1.0]),
-        _seg("2. Потилиця",
-             [(-3.25, -1.65), (-3.40, -0.25), (-3.25, 1.35), (-2.15, 2.50)],
-             [1.0, 1.1, 1.1, 1.0]),
-        _seg("3. Голова (верх)",
-             [(-2.15, 2.50), (-1.10, 3.45), (0.35, 3.25), (1.25, 1.85)],
-             [1.0, 1.2, 1.15, 1.0]),
-        _seg("4. Дзьоб (верх)",
-             [(1.25, 1.85), (1.75, 1.05), (2.95, 0.70), (4.25, 0.35)],
-             [1.0, 1.1, 1.1, 1.0]),
-        _seg("5. Кінчик дзьоба",
-             [(4.25, 0.35), (4.70, 0.22), (4.55, -0.20), (3.75, -0.22)],
-             [1.0, 1.4, 1.4, 1.0]),
-        _seg("6. Дзьоб (низ)",
-             [(3.75, -0.22), (2.75, -0.22), (1.75, 0.20), (0.55, 0.05)],
-             [1.0, 1.0, 1.0, 1.0]),
-        _seg("7. Шия (спереду)",
+        _seg("2. Потилиця і тім'я голови",
+             [(-3.25, -1.65), (-3.75, 2.55), (-0.45, 4.15), (1.20, 1.95)],
+             [1.0, 1.15, 1.25, 1.0]),
+        _seg("3. Верхній край дзьоба",
+             [(1.20, 1.95), (1.85, 0.95), (3.10, 0.72), (4.35, 0.35)],
+             [1.0, 1.20, 1.10, 1.0]),
+        _seg("4. Кінчик і низ дзьоба",
+             [(4.35, 0.35), (5.05, -0.32), (2.20, -0.25), (0.55, 0.05)],
+             [1.0, 1.65, 1.15, 1.0]),
+        _seg("5. Шия (спереду)",
              [(0.55, 0.05), (1.05, -0.85), (1.75, -2.05), (2.15, -3.55)],
-             [1.0, 1.0, 1.1, 1.0]),
-        _seg("8. Лінія щоки",
-             [(-2.35, 1.30), (-1.70, 1.85), (-0.85, 1.98), (-0.25, 1.78)],
-             [1.0, 1.1, 1.1, 1.0]),
-        _seg("9. Око (верх)",
-             [(-0.25, 1.78), (0.15, 2.02), (0.55, 1.72), (1.25, 1.35)],
-             [1.0, 1.2, 1.1, 1.0]),
-        _seg("10. Око (низ)",
-             [(-0.25, 1.78), (-0.05, 1.56), (0.30, 1.58), (0.45, 1.72)],
-             [1.0, 1.1, 1.1, 1.0]),
-        _seg("11. Основа дзьоба",
-             [(1.25, 1.85), (1.05, 1.25), (0.85, 0.65), (0.55, 0.05)],
-             [1.0, 1.0, 1.0, 1.0]),
+             [1.0, 1.0, 1.10, 1.0]),
+        _seg("6. Щока, брова і перенісся",
+             [(-2.35, 1.30), (-1.15, 2.30), (0.15, 1.85), (1.22, 1.35)],
+             [1.0, 1.15, 1.10, 1.0]),
+        _seg("7. Нижня повіка",
+             [(-0.25, 1.78), (-0.05, 1.54), (0.30, 1.56), (0.48, 1.74)],
+             [1.0, 1.10, 1.10, 1.0]),
     ]
     return Contour("Контур №26 — Качка", segments)
 
 
 def _polygon_contour(title: str, vertices: list[tuple[float, float]], n_segments: int) -> Contour:
     """Розбиває замкнений многокутник на n_segments прямолінійних кубічних сегментів."""
-    # Обчислюємо кумулятивні довжини сторін
     edges = []
     total = 0.0
     for i in range(len(vertices)):
@@ -82,22 +73,16 @@ def _polygon_contour(title: str, vertices: list[tuple[float, float]], n_segments
     for i in range(n_segments):
         s0 = total * i / n_segments
         s1 = total * (i + 1) / n_segments
-        p0 = point_at(s0)
-        p3 = point_at(s1)
-        p1 = (p0[0] + (p3[0] - p0[0]) / 3.0, p0[1] + (p3[1] - p0[1]) / 3.0)
-        p2 = (p0[0] + 2.0 * (p3[0] - p0[0]) / 3.0, p0[1] + 2.0 * (p3[1] - p0[1]) / 3.0)
-        segs.append(_seg(f"Сегмент {i + 1}", [p0, p1, p2, p3]))
+        segs.append(_line_seg(f"Сегмент {i + 1}", point_at(s0), point_at(s1)))
     return Contour(title, segs)
 
 
 def make_triangle_target(n_segments: int) -> Contour:
-    """Рівнобедрений трикутник (як на Рис. 1.7 методички)."""
     verts = [(0.0, 3.6), (4.2, -2.8), (-4.2, -2.8)]
     return _polygon_contour("Трикутник", verts, n_segments)
 
 
 def make_circle_target(n_segments: int, radius: float = 3.2) -> Contour:
-    """Коло, апроксимоване n_segments кубічними дугами."""
     segs = []
     dtheta = 2.0 * math.pi / n_segments
     k = (4.0 / 3.0) * math.tan(dtheta / 4.0)
@@ -108,7 +93,6 @@ def make_circle_target(n_segments: int, radius: float = 3.2) -> Contour:
         c1, s1 = math.cos(a1), math.sin(a1)
         p0 = (radius * c0, radius * s0)
         p3 = (radius * c1, radius * s1)
-        # Дотична у напрямку зменшення кута: (sin a, -cos a)
         p1 = (p0[0] + k * radius * s0, p0[1] - k * radius * c0)
         p2 = (p3[0] - k * radius * s1, p3[1] + k * radius * c1)
         segs.append(_seg(f"Дуга {i + 1}", [p0, p1, p2, p3]))
@@ -116,12 +100,26 @@ def make_circle_target(n_segments: int, radius: float = 3.2) -> Contour:
 
 
 def make_star_target(n_segments: int) -> Contour:
-    """П'ятипроменева зірка."""
-    verts = []
-    for i in range(10):
-        ang = math.pi / 2.0 - i * math.pi / 5.0
-        r = 3.8 if i % 2 == 0 else 1.6
-        verts.append((r * math.cos(ang), r * math.sin(ang)))
+    r_out, r_in = 3.8, 1.5
+    tips, valleys = [], []
+    for i in range(5):
+        a_tip = math.pi / 2.0 - i * 2.0 * math.pi / 5.0
+        a_val = a_tip - math.pi / 5.0
+        tips.append((r_out * math.cos(a_tip), r_out * math.sin(a_tip)))
+        valleys.append((r_in * math.cos(a_val), r_in * math.sin(a_val)))
+
+    segs = [
+        _line_seg("Промінь 1 (ліво)", valleys[4], tips[0]),
+        _line_seg("Промінь 1 (право)", tips[0], valleys[0]),
+        _line_seg("Промінь 2 (верх)", valleys[0], tips[1]),
+        _corner_seg("Западина 2–3", tips[1], valleys[1], tips[2]),
+        _corner_seg("Западина 3–4", tips[2], valleys[2], tips[3]),
+        _corner_seg("Западина 4–5", tips[3], valleys[3], tips[4]),
+        _line_seg("Промінь 5 (верх)", tips[4], valleys[4]),
+    ]
+    if n_segments == len(segs):
+        return Contour("Зірка", segs)
+    verts = [pt for pair in zip(tips, valleys) for pt in pair]
     return _polygon_contour("Зірка", verts, n_segments)
 
 
