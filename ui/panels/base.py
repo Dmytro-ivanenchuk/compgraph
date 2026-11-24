@@ -9,10 +9,9 @@ from services.errors import ValidationError
 
 @dataclass
 class Callbacks:
-    """Що панель може попросити в застосунку (панелі не знають одна про одну)."""
-    refresh: Callable[[], None]       # перерахувати розрахунки та перемалювати
-    redraw: Callable[[], None]        # лише перемалювати
-    status: Callable[[str], None]     # повідомлення у рядку стану
+    refresh: Callable[[], None]
+    redraw: Callable[[], None]
+    status: Callable[[str], None]
 
 
 class Panel(ttk.Frame):
@@ -22,7 +21,6 @@ class Panel(ttk.Frame):
         self.cb = callbacks
 
     def guarded(self, fn):
-        """Обгортка для обробників: помилки вводу -> повідомлення в рядку стану."""
         def run():
             try:
                 fn()

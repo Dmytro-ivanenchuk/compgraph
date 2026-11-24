@@ -4,33 +4,31 @@ from core.matrix import Matrix3x3
 
 
 class Viewport:
-    MIN_ZOOM = 2.0
-    MAX_ZOOM = 500.0
+    MIN_ZOOM = 5.0
+    MAX_ZOOM = 400.0
 
     def __init__(self):
-        self.zoom = 30.0      # пікселів на одиницю
-        self.ox = 0.0         # піксельна позиція початку координат
+        self.zoom = 55.0
+        self.ox = 0.0
         self.oy = 0.0
         self.width = 0
         self.height = 0
 
     def resize(self, width: int, height: int):
-        if self.width == 0:                       # перший показ
+        if self.width == 0:
             self.width, self.height = width, height
             self.fit()
-        else:                                     # центр лишається на місці
+        else:
             self.ox += (width - self.width) / 2
             self.oy += (height - self.height) / 2
             self.width, self.height = width, height
 
-    def fit(self, half_range: float = 8.0):
-        """Видима приблизно область [-half_range; half_range] по меншій стороні."""
-        self.zoom = max(5.0, min(self.width, self.height) / (2 * half_range))
+    def fit(self, half_range: float = 5.8):
+        self.zoom = max(10.0, min(self.width, self.height) / (2 * half_range))
         self.ox = self.width / 2
         self.oy = self.height / 2
 
     def zoom_at(self, factor: float, sx: float, sy: float):
-        """Масштаб навколо екранної точки (sx, sy)."""
         new = max(self.MIN_ZOOM, min(self.MAX_ZOOM, self.zoom * factor))
         f = new / self.zoom
         self.ox = sx - (sx - self.ox) * f
@@ -41,10 +39,9 @@ class Viewport:
         return (sx - self.ox) / self.zoom, (self.oy - sy) / self.zoom
 
     def matrix(self) -> Matrix3x3:
-        """Світ -> пікселі (вектор-рядок, як у лабораторній №1)."""
+        """Світ -> пікселі (вектор-рядок)."""
         s = self.zoom
         return Matrix3x3([[s, 0.0, 0.0], [0.0, -s, 0.0], [self.ox, self.oy, 1.0]])
 
     def key(self):
-        """Змінюється, коли треба перемалювати сітку."""
         return (self.ox, self.oy, self.zoom, self.width, self.height)

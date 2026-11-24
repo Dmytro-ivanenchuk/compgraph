@@ -1,24 +1,19 @@
-"""Що показувати на сцені."""
+"""Параметри відображення сцени."""
 
 from dataclasses import dataclass
 
 
 @dataclass
 class DisplayOptions:
-    tangent: bool = True
-    normal: bool = True
-    asymptote: bool = True
-    circle: bool = False
-    loop: bool = True
-    arc: bool = True
+    polygon: bool = True        # характеристичний багатокутник і реперні точки
+    highlight_seg: bool = True  # підсвітити вибраний сегмент
+    labels: bool = True         # підписи точок A, B, C, D вибраного сегмента
+    grid: bool = True           # координатна сітка та осі
 
 
-# (поле DisplayOptions, підпис прапорця в інтерфейсі)
 OPTION_LABELS = (
-    ("tangent", "Дотична"),
-    ("normal", "Нормаль"),
-    ("asymptote", "Асимптота"),
-    ("circle", "Коло кривини"),
-    ("loop", "Заливка петлі"),
-    ("arc", "Підсвітити дугу"),
+    ("polygon", "Характеристичний полігон"),
+    ("highlight_seg", "Підсвітити сегмент"),
+    ("labels", "Підписи A, B, C, D"),
+    ("grid", "Сітка та осі"),
 )

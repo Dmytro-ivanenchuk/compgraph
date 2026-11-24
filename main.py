@@ -1,6 +1,6 @@
-import tkinter as tk
 import os
 import sys
+import tkinter as tk
 
 PROJECT_ROOT = os.path.dirname(os.path.abspath(__file__))
 if PROJECT_ROOT not in sys.path:

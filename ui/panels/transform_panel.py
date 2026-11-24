@@ -1,4 +1,4 @@
-"""Вкладка «Перетворення»: центр C, зсув, обертання (евклідові перетворення)."""
+"""Вкладка «Перетворення»: центр C, зсув та обертання (евклідові перетворення)."""
 
 from tkinter import ttk
 
@@ -12,7 +12,7 @@ class TransformPanel(Panel):
         self._build()
 
     def _build(self):
-        lf = ttk.LabelFrame(self, text="Центр C (клік ЛКМ на сцені)", padding=6)
+        lf = ttk.LabelFrame(self, text="Центр C (клік ЛКМ на порожньому місці)", padding=6)
         lf.pack(fill="x")
         self.center_form = NumberForm(lf)
         self.center_form.row(0, "C (x, y)", [("cx", self.scene.center[0]), ("cy", self.scene.center[1])])
@@ -29,9 +29,7 @@ class TransformPanel(Panel):
 
         ttk.Button(self, text="Скинути перетворення", command=self.reset).pack(fill="x", pady=(8, 0))
 
-    # ------------------------------------------------------------------
     def load_center(self):
-        """Показати в полях центр, обраний кліком на сцені."""
         x, y = self.scene.center
         self.center_form.set("cx", f"{x:.2f}")
         self.center_form.set("cy", f"{y:.2f}")
@@ -40,7 +38,7 @@ class TransformPanel(Panel):
         try:
             self.scene.set_center(*self.center_form.get_all("cx", "cy"))
         except ValueError:
-            return                       # поле ще не дописано
+            return
         self.cb.redraw()
 
     def shift(self):
