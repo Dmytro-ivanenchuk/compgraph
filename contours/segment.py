@@ -37,9 +37,8 @@ class ContourSegment(ABC):
 
 class EngineeringCubicSegment(ContourSegment):
     """
-    Крива третього порядку в інженерному вигляді (формула 1.2 методички):
+    Крива третього порядку в інженерному вигляді:
     4 реперні точки A, B, C, D характеристичної ламаної та 4 ваги wA, wB, wC, wD.
-    При wA = wB = wC = wD = 1 вироджується у класичну кубічну криву Безьє.
     """
 
     def __init__(self, name: str, points: list[Point], weights: list[float] | None = None):
@@ -51,7 +50,7 @@ class EngineeringCubicSegment(ContourSegment):
         super().__init__(name, points, w)
 
     def evaluate(self, u: float) -> Point:
-        """Обчислення r(u) за раціональною формулою (1.2). Складність: O(1)."""
+        """Обчислення r(u) за раціональною формулою. Складність: O(1)."""
         om = 1.0 - u
         b0 = (om ** 3) * self.weights[0]
         b1 = 3.0 * u * (om ** 2) * self.weights[1]
@@ -65,6 +64,18 @@ class EngineeringCubicSegment(ContourSegment):
         x = (b0 * p0.x + b1 * p1.x + b2 * p2.x + b3 * p3.x) / denom
         y = (b0 * p0.y + b1 * p1.y + b2 * p2.y + b3 * p3.y) / denom
         return Point(x, y)
+
+    def endpoint_derivative(self, end_idx: int) -> tuple[float, float]:
+        """Обчислює точну першу похідну раціональної кубічної кривої Безьє на кінцях."""
+        if end_idx == 0:
+            scale = 3.0 * self.weights[1] / max(self.weights[0], 1e-12)
+            p0, p1 = self.points[0], self.points[1]
+            return scale * (p1.x - p0.x), scale * (p1.y - p0.y)
+        if end_idx == 3:
+            scale = 3.0 * self.weights[2] / max(self.weights[3], 1e-12)
+            p2, p3 = self.points[2], self.points[3]
+            return scale * (p3.x - p2.x), scale * (p3.y - p2.y)
+        raise ValueError(f"end_idx має дорівнювати 0 або 3, отримано {end_idx}")
 
     def interpolate(self, target: "EngineeringCubicSegment", alpha: float) -> "EngineeringCubicSegment":
         """Лінійна інтерполяція реперних точок та ваг до цільового сегмента (морфінг)."""

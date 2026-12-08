@@ -87,7 +87,6 @@ class Matrix3x3:
         r00, r01 = m[0][0], m[0][1]
         r10, r11 = m[1][0], m[1][1]
         tx, ty = m[2][0], m[2][1]
-        # R^T = [[r00, r10], [r01, r11]]; -t * R^T
         itx = -(tx * r00 + ty * r01)
         ity = -(tx * r10 + ty * r11)
         return Matrix3x3([

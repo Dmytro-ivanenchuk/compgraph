@@ -14,7 +14,6 @@ class MorphAnimator:
         self.step = step
 
     def advance(self, scene):
-        """Один кадр: змінює параметр морфінгу α у межах [0; 1] туди й назад."""
         alpha = scene.morph_alpha + self._dir * self.step
         if alpha >= 1.0:
             alpha, self._dir = 1.0, -1

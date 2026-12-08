@@ -1,4 +1,4 @@
-"""Полотно: перетягування реперних точок ЛКМ, вибір центру C, панорама й зум."""
+"""Полотно: перетягування точок ЛКМ, перемикання вузол/злам 2×ЛКМ, центр C, панорама й зум."""
 
 import math
 import tkinter as tk
@@ -13,13 +13,24 @@ from view.viewport import Viewport
 class CanvasView(tk.Canvas):
     HIT_RADIUS_PX = 12.0
 
-    def __init__(self, parent, scene, options, on_pick_center, on_select_point, on_drag_point, on_hover):
+    def __init__(
+        self,
+        parent,
+        scene,
+        options,
+        on_pick_center,
+        on_select_point,
+        on_drag_point,
+        on_toggle_joint,
+        on_hover,
+    ):
         super().__init__(parent, bg=theme.BG, highlightthickness=0)
         self.scene = scene
         self.options = options
         self.on_pick_center = on_pick_center
         self.on_select_point = on_select_point
         self.on_drag_point = on_drag_point
+        self.on_toggle_joint = on_toggle_joint
         self.on_hover = on_hover
 
         self.viewport = Viewport()
@@ -27,10 +38,11 @@ class CanvasView(tk.Canvas):
         self.scene_renderer = SceneRenderer(self)
         self._pending = False
         self._pan = None
-        self._drag_target = None  # (seg_idx, pt_idx)
+        self._drag_target = None
 
         self.bind("<Configure>", self._on_configure)
         self.bind("<ButtonPress-1>", self._on_left_press)
+        self.bind("<Double-Button-1>", self._on_left_double)
         self.bind("<B1-Motion>", self._on_left_drag)
         self.bind("<ButtonRelease-1>", self._on_left_release)
         self.bind("<Motion>", self._on_motion)
@@ -57,7 +69,6 @@ class CanvasView(tk.Canvas):
         self.scene_renderer.draw(self.scene, vp, self.options)
 
     def _hit_test_point(self, sx: float, sy: float):
-        """Повертає (seg_idx, pt_idx) найближчої реперної точки в радіусі HIT_RADIUS_PX або None."""
         if not self.options.polygon:
             return None
         full = self.scene.local.multiply(self.viewport.matrix())
@@ -86,6 +97,13 @@ class CanvasView(tk.Canvas):
         else:
             self._drag_target = None
             self.on_pick_center(*self.viewport.to_world(e.x, e.y))
+
+    def _on_left_double(self, e):
+        hit = self._hit_test_point(e.x, e.y)
+        self._drag_target = None
+        self.config(cursor="")
+        if hit is not None:
+            self.on_toggle_joint(*hit)
 
     def _on_left_drag(self, e):
         if self._drag_target is None:

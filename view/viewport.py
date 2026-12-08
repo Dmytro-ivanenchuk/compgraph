@@ -39,7 +39,6 @@ class Viewport:
         return (sx - self.ox) / self.zoom, (self.oy - sy) / self.zoom
 
     def matrix(self) -> Matrix3x3:
-        """Світ -> пікселі (вектор-рядок)."""
         s = self.zoom
         return Matrix3x3([[s, 0.0, 0.0], [0.0, -s, 0.0], [self.ox, self.oy, 1.0]])
 
