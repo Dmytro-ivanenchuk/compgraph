@@ -15,12 +15,15 @@ class NumberForm:
         for j, (key, default) in enumerate(fields):
             var = tk.StringVar(value=str(default))
             entry = ttk.Entry(self.parent, textvariable=var, width=width)
-            entry.grid(row=row, column=j + 1, padx=2)
+            entry.grid(row=row, column=j + 1, padx=2, sticky="ew")
             self._vars[key] = var
             self._entries[key] = entry
 
     def get(self, key) -> float:
         return float(self._vars[key].get().strip().replace(",", "."))
+
+    def get_int(self, key) -> int:
+        return int(round(self.get(key)))
 
     def get_all(self, *keys):
         return [self.get(k) for k in keys]
@@ -28,11 +31,8 @@ class NumberForm:
     def set(self, key, value):
         self._vars[key].set(str(value))
 
-    def on_edit(self, key, callback):
-        self._entries[key].bind("<KeyRelease>", lambda e: callback())
-
 
 def action_button(parent, row, text, command, span=4):
     btn = ttk.Button(parent, text=text, command=command)
-    btn.grid(row=row, column=0, columnspan=span, sticky="ew", pady=(2, 6))
+    btn.grid(row=row, column=0, columnspan=span, sticky="ew", pady=(3, 5))
     return btn

@@ -12,6 +12,7 @@ class Callbacks:
     refresh: Callable[[], None]
     redraw: Callable[[], None]
     status: Callable[[str], None]
+    reset_view: Callable[[], None]
 
 
 class Panel(ttk.Frame):
@@ -27,5 +28,5 @@ class Panel(ttk.Frame):
             except ValidationError as e:
                 self.cb.status(str(e))
             except ValueError:
-                self.cb.status("Помилка: введіть коректні числа")
+                self.cb.status("Помилка: введіть коректні числові значення")
         return run

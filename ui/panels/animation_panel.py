@@ -1,73 +1,62 @@
-"""Вкладка «Анімація»: перехід (морфінг) контуру в іншу довільну фігуру."""
+"""Вкладка «Анімація»: зміна параметра тіла у [Min, Max] + зсув/обертання на кожному кадрі."""
 
-import tkinter as tk
 from tkinter import ttk
 
-from contours.presets import TARGET_FACTORIES
-from services.animator import MorphAnimator
+from services.animator import ANIMATABLE_PARAMS, SolidAnimator
 from services.errors import ValidationError
 from ui.forms import NumberForm
 from ui.panels.base import Panel
 
 
 class AnimationPanel(Panel):
-    ALPHA_RES = 0.01
-
     def __init__(self, parent, scene, callbacks):
         super().__init__(parent, scene, callbacks)
-        self.animator = MorphAnimator()
+        self.animator = SolidAnimator()
+        self._param_keys = list(ANIMATABLE_PARAMS.keys())
         self._job = None
-        self._interval = 20
-        self._syncing = False
+        self._interval = 25
         self._build()
 
     def _build(self):
-        lf = ttk.LabelFrame(self, text="Перехід у цільову фігуру", padding=6)
+        lf = ttk.LabelFrame(self, text="Параметр гранованого тіла", padding=6)
         lf.pack(fill="x")
 
-        ttk.Label(lf, text="Цільова фігура").grid(row=0, column=0, sticky="w", pady=2)
-        targets = list(TARGET_FACTORIES.keys())
-        self.target_combo = ttk.Combobox(lf, values=targets, state="readonly", width=16)
-        self.target_combo.set(self.scene.target_name)
-        self.target_combo.grid(row=0, column=1, columnspan=2, sticky="ew", pady=2)
-        self.target_combo.bind("<<ComboboxSelected>>", self._on_target)
+        ttk.Label(lf, text="Параметр").grid(row=0, column=0, sticky="w", pady=2)
+        labels = [ANIMATABLE_PARAMS[k][0] for k in self._param_keys]
+        self.param_combo = ttk.Combobox(lf, values=labels, state="readonly", width=22)
+        self.param_combo.current(0)
+        self.param_combo.grid(row=0, column=1, columnspan=2, sticky="ew", pady=2)
+        self.param_combo.bind("<<ComboboxSelected>>", self._on_param_select)
 
-        ttk.Label(lf, text="Прогрес α").grid(row=1, column=0, sticky="sw")
-        self.alpha_scale = tk.Scale(
-            lf, from_=0.0, to=1.0, resolution=self.ALPHA_RES,
-            orient="horizontal", length=180, command=self._on_alpha,
-        )
-        self.alpha_scale.set(self.scene.morph_alpha)
-        self.alpha_scale.grid(row=1, column=1, columnspan=2, sticky="ew")
+        self.p_form = NumberForm(lf)
+        self.p_form.row(1, "Min / Max", [("min_v", 40.0), ("max_v", 190.0)])
+        self.p_form.row(2, "Крок / Кадр(мс)", [("step", 3.0), ("ms", 25)])
 
-        self.form = NumberForm(lf)
-        self.form.row(2, "Крок α", [("step", 0.02)])
-        self.form.row(3, "Кадр, мс", [("ms", 20)])
+        lf = ttk.LabelFrame(self, text="Зсув та обертання за 1 кадр", padding=6)
+        lf.pack(fill="x", pady=(6, 0))
+        self.m_form = NumberForm(lf)
+        self.m_form.row(0, "dX / dY / dZ", [("dx", 0.0), ("dy", 0.0), ("dz", 0.0)], width=6)
+        self.m_form.row(1, "rX / rY / rZ (°)", [("rx", 0.0), ("ry", 2.5), ("rz", 0.0)], width=6)
 
-        self.button = ttk.Button(lf, text="▶ Старт", command=self.guarded(self.toggle))
-        self.button.grid(row=4, column=0, columnspan=3, sticky="ew", pady=(6, 0))
+        self.button = ttk.Button(self, text="▶ Старт анімації", command=self.guarded(self.toggle))
+        self.button.pack(fill="x", pady=(8, 0))
 
     @property
     def running(self) -> bool:
         return self._job is not None
 
-    def sync_from_scene(self):
-        self._syncing = True
-        try:
-            if abs(self.alpha_scale.get() - self.scene.morph_alpha) > self.ALPHA_RES / 2 + 1e-9:
-                self.alpha_scale.set(self.scene.morph_alpha)
-        finally:
-            self._syncing = False
-
-    def _on_target(self, _event=None):
-        self.scene.set_target(self.target_combo.get())
-        self.cb.refresh()
-
-    def _on_alpha(self, value):
-        if self._syncing:
-            return
-        self.scene.set_morph(float(value))
-        self.cb.refresh()
+    def _on_param_select(self, _event=None):
+        key = self._param_keys[self.param_combo.current()]
+        defaults = {
+            "height": (40.0, 190.0, 3.0),
+            "outer_radius": (60.0, 135.0, 1.5),
+            "inner_radius": (20.0, 65.0, 1.0),
+            "top_scale": (0.35, 1.30, 0.02),
+        }
+        mn, mx, st = defaults[key]
+        self.p_form.set("min_v", mn)
+        self.p_form.set("max_v", mx)
+        self.p_form.set("step", st)
 
     def toggle(self):
         if self.running:
@@ -76,19 +65,21 @@ class AnimationPanel(Panel):
             self.start()
 
     def start(self):
-        step, ms = self.form.get_all("step", "ms")
-        if ms < 5:
-            raise ValidationError("Анімація: кадр має бути не менше 5 мс")
-        self.animator.configure(step)
+        key = self._param_keys[self.param_combo.current()]
+        min_v, max_v, step, ms = self.p_form.get_all("min_v", "max_v", "step", "ms")
+        dx, dy, dz, rx, ry, rz = self.m_form.get_all("dx", "dy", "dz", "rx", "ry", "rz")
+        if ms < 10:
+            raise ValidationError("Інтервал кадру має бути не менше 10 мс")
+        self.animator.configure(key, min_v, max_v, step, dx, dy, dz, rx, ry, rz)
         self._interval = int(ms)
-        self.button.config(text="■ Стоп")
+        self.button.config(text="■ Стоп анімації")
         self._job = self.after(self._interval, self._tick)
 
     def stop(self):
         if self._job is not None:
             self.after_cancel(self._job)
             self._job = None
-        self.button.config(text="▶ Старт")
+        self.button.config(text="▶ Старт анімації")
 
     def _tick(self):
         if self._job is None:

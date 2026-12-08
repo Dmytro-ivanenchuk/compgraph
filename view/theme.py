@@ -1,26 +1,18 @@
-"""Кольори, шрифти та кроки сітки."""
+"""Кольори, шрифти та кроки допоміжної сітки."""
 
 BG = "#ffffff"
-GRID_MINOR = "#efefef"
-GRID_MAJOR = "#d2d2d2"
-AXIS = "#202020"
-TEXT = "#555555"
+GRID_MINOR = "#f2f2f2"
+TEXT = "#444444"
 
-CURVE = "#1565c0"
-CURVE_ACTIVE = "#0d47a1"
-POLYGON = "#9e9e9e"
-POLYGON_ACTIVE = "#ef6c00"
+AXIS_X = "#d32f2f"      # Вісь Ox (червона)
+AXIS_Y = "#2e7d32"      # Вісь Oy (зелена)
+AXIS_Z = "#1565c0"      # Вісь Oz (синя)
 
-KNOT_SMOOTH = "#d32f2f"     # Вузлова точка (гладкість 1-го порядку)
-KNOT_BREAK = "#ff8f00"      # Точка зламу (без гладкості, ромб)
-HANDLE = "#2e7d32"          # Реперні точки B, C
-ENDPOINT = "#111111"        # Вільні кінцеві точки A, D
-TANGENT = "#e57373"         # Лінія спільної дотичної у вузловій точці
-SELECTED_RING = "#1565c0"   # Зовнішнє кільце активної точки
-CENTER = "#d32f2f"
+EDGE_NORMAL = "#181818"
+EDGE_REF_A = "#c62828"  # Опорне ребро 1 (для контролю обертання)
+EDGE_REF_B = "#1565c0"  # Опорне ребро 2
+VERTEX = "#263238"
+PIVOT = "#ef6c00"       # Внутрішня точка обертання фігури
 
 FONT = ("Arial", 9)
-FONT_AXIS = ("Arial", 12, "bold")
-FONT_POINT = ("Arial", 8, "bold")
-
-NICE_STEPS = (0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50, 100, 200, 500, 1000)
+FONT_AXIS = ("Arial", 11, "bold")

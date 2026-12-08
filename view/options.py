@@ -1,21 +1,21 @@
-"""Параметри відображення сцени."""
+"""Прапорці відображення 3D-сцени."""
 
 from dataclasses import dataclass
 
 
 @dataclass
 class DisplayOptions:
-    polygon: bool = True        # характеристичний багатокутник і реперні точки
-    tangents: bool = True       # лінії дотичних у гладких вузлових точках
-    highlight_seg: bool = True  # підсвітити вибраний сегмент
-    labels: bool = True         # підписи точок A, B, C, D вибраного сегмента
-    grid: bool = True           # координатна сітка та осі
+    axes: bool = True            # 3D координатні осі Ox, Oy, Oz
+    pivot: bool = True           # внутрішня точка обертання фігури
+    vertices: bool = False       # маркери вершин гранованого тіла
+    color_ref_edges: bool = True # кольорові опорні ребра для наочності обертання
+    grid: bool = True            # фонова 2D-сітка
 
 
 OPTION_LABELS = (
-    ("polygon", "Характеристичний полігон"),
-    ("tangents", "Дотичні у вузлах"),
-    ("highlight_seg", "Підсвітити сегмент"),
-    ("labels", "Підписи A, B, C, D"),
-    ("grid", "Сітка та осі"),
+    ("axes", "Осі X, Y, Z"),
+    ("pivot", "Центр фігури C"),
+    ("color_ref_edges", "Опорні ребра"),
+    ("vertices", "Вершини"),
+    ("grid", "Фонова сітка"),
 )

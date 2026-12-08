@@ -1,55 +1,38 @@
-"""Текстова панель параметрів контуру, діагностики гладкості та матриці перетворень."""
-
-import math
-
-from contours.joint import POINT_KIND_LABELS, SMOOTHNESS_LABELS
-from contours.segment import POINT_NAMES
+"""Текстова панель параметрів тіла, ізометрії та матриць 4x4 (без tkinter)."""
 
 SEP = "─" * 44
 
 
-class ContourReport:
+class SolidReport:
     def __init__(self, scene):
         self.scene = scene
 
     def text(self) -> str:
         s = self.scene
-        contour = s.active_contour()
-        seg = s.current_segment()
-        kind = contour.point_kind(s.selected_seg, s.selected_pt)
+        p = s.params
+        proj = s.projection
+        fx, fy, fz = proj.foreshortening_factors()
+        iso_mark = "ТАК (ізометрія)" if proj.is_isometric() else "НІ (загальна аксонометрія)"
+        piv = s.pivot_world()
 
         lines = [
-            "ЛР №4 — Варіант 5: Контур №26 (Качка)",
-            "Метод 4: раціональна крива 3-го порядку",
-            f"Режим гладкості: {SMOOTHNESS_LABELS[s.smoothness_mode]}",
+            "ЛР №5 — Варіант 5: Метод 9 (Ізометрія z=0)",
+            f"Тіло: {s.mesh.name}",
+            f"Вершин: {len(s.mesh.vertices)}, ребер: {len(s.mesh.edges)}",
             SEP,
-            f"Сегмент: {seg.name} ({s.selected_seg + 1}/{len(contour.segments)})",
-            f"Точка {POINT_NAMES[s.selected_pt]}: {POINT_KIND_LABELS[kind]}",
-        ]
-        for idx, (name, pt, w) in enumerate(zip(POINT_NAMES, seg.points, seg.weights)):
-            mark = "►" if idx == s.selected_pt else " "
-            tp = s.apply(pt)
-            lines.append(f"{mark} {name} = ({tp.x:6.2f}; {tp.y:6.2f})   w{name} = {w:.2f}")
-
-        j_idx = s.active_joint_index()
-        if j_idx is not None:
-            j = contour.joints[j_idx]
-            t_in, t_out, angle_deg = contour.joint_tangent_diagnostics(j_idx)
-            status = "ВУЗЛОВА (гладка)" if j.smooth else "ТОЧКА ЗЛАМУ"
-            lines += [
-                SEP,
-                f"Стик #{j_idx + 1}: С{j.seg_a + 1}({POINT_NAMES[j.end_a]}) ↔ "
-                f"С{j.seg_b + 1}({POINT_NAMES[j.end_b]}) [{status}]",
-                f"  r₁' = ({t_in[0]:6.2f}; {t_in[1]:6.2f}), |r₁'|={math.hypot(*t_in):.2f}",
-                f"  r₂' = ({t_out[0]:6.2f}; {t_out[1]:6.2f}), |r₂'|={math.hypot(*t_out):.2f}",
-                f"  Кут між дотичними Δθ = {angle_deg:.2f}°",
-            ]
-
-        lines += [
+            f"R_зовн = {p.outer_radius:.1f},  R_внутр = {p.inner_radius:.1f}",
+            f"Висота H = {p.height:.1f},  k_верх = {p.top_scale:.2f}",
+            f"Центр обертання C = ({piv.x:.1f}; {piv.y:.1f}; {piv.z:.1f})",
+            f"Зсув t = ({s.tx:.1f}; {s.ty:.1f}; {s.tz:.1f})",
             SEP,
-            f"Морфінг → {s.target_name}: α = {s.morph_alpha:.2f}",
+            f"Проєкція: α(Ox) = {proj.alpha_deg:.2f}°, β(Oy) = {proj.beta_deg:.2f}°",
+            f"Спотворення: fx={fx:.3f}, fy={fy:.3f}, fz={fz:.3f}",
+            f"Умова ізометрії: {iso_mark}",
             SEP,
-            "Матриця перетворення:",
-            repr(s.local),
+            "Матриця проєкції M_proj (4x4):",
+            repr(s.projection_matrix()),
+            SEP,
+            "Матриця перетворення тіла M_model (4x4):",
+            repr(s.model_matrix()),
         ]
         return "\n".join(lines)
